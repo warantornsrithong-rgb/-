@@ -2,70 +2,426 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>ชั่วโมงกิจกรรม</title>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    body { font-family: sans-serif; background: #f4f6f9; margin: 0; padding: 16px; color: #333; }
-    h1 { text-align: center; color: #1a73e8; font-size: 24px; }
-    .card { background: white; padding: 16px; border-radius: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); margin-bottom: 16px; }
-    .total { font-size: 32px; font-weight: bold; color: #1a73e8; text-align: center; margin: 8px 0; }
-    input, button { width: 100%; padding: 12px; margin-top: 8px; border-radius: 8px; border: 1px solid #ccc; box-sizing: border-box; font-size: 16px; }
-    button { background: #1a73e8; color: white; border: none; font-weight: bold; cursor: pointer; }
-    .item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #eee; }
-    .del-btn { background: #e53935; width: auto; padding: 6px 12px; font-size: 14px; margin: 0; }
+    :root {
+      --primary: #4f46e5;
+      --primary-light: #818cf8;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Prompt', sans-serif;
+      background: var(--bg);
+      margin: 0;
+      padding: 0 0 40px 0;
+      color: var(--text);
+    }
+
+    /* Header Gradient */
+    .header {
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+      color: white;
+      padding: 36px 20px 64px 20px;
+      border-bottom-left-radius: 28px;
+      border-bottom-right-radius: 28px;
+      box-shadow: 0 10px 25px -5px rgba(79, 70, 229, 0.3);
+      text-align: center;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+
+    .header p {
+      margin: 4px 0 0 0;
+      font-size: 13px;
+      opacity: 0.85;
+      font-weight: 300;
+    }
+
+    .container {
+      padding: 0 16px;
+      margin-top: -48px;
+      max-width: 500px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* Card Style */
+    .card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+      margin-bottom: 16px;
+    }
+
+    /* Summary Card */
+    .summary-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 12px;
+    }
+
+    .total-label {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .total-value {
+      font-size: 36px;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1.1;
+    }
+
+    .total-value span {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .goal-badge {
+      background: #eef2ff;
+      color: var(--primary);
+      padding: 6px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    /* Progress Bar */
+    .progress-bg {
+      background: #e2e8f0;
+      height: 10px;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      background: linear-gradient(90deg, #4f46e5, #06b6d4);
+      height: 100%;
+      width: 0%;
+      border-radius: 99px;
+      transition: width 0.5s ease;
+    }
+
+    .progress-text {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    /* Form Inputs */
+    .section-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin: 0 0 12px 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .form-group {
+      margin-bottom: 10px;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .row > * {
+      flex: 1;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      font-family: 'Prompt', sans-serif;
+      font-size: 14px;
+      color: var(--text);
+      background: #f8fafc;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .btn-add {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: white;
+      font-family: 'Prompt', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 6px;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+      transition: transform 0.1s;
+    }
+
+    .btn-add:active {
+      transform: scale(0.98);
+    }
+
+    /* Activity List */
+    .item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px;
+      background: var(--card);
+      border-radius: 16px;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+      border-left: 5px solid var(--primary);
+    }
+
+    .item.cat-จิตอาสา { border-left-color: #10b981; }
+    .item.cat-วิชาการ { border-left-color: #3b82f6; }
+    .item.cat-กีฬา { border-left-color: #f59e0b; }
+    .item.cat-อื่นๆ { border-left-color: #8b5cf6; }
+
+    .item-info {
+      flex: 1;
+      padding-right: 10px;
+    }
+
+    .item-title {
+      font-weight: 600;
+      font-size: 15px;
+      margin-bottom: 4px;
+    }
+
+    .item-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .tag {
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 500;
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    .item-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hours-pill {
+      background: #eef2ff;
+      color: var(--primary);
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    .btn-del {
+      background: #fee2e2;
+      color: var(--danger);
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--muted);
+      font-size: 14px;
+      background: var(--card);
+      border-radius: 20px;
+    }
   </style>
 </head>
 <body>
-  <h1>ชั่วโมงกิจกรรม</h1>
 
-  <div class="card">
-    <div style="text-align:center;">รวมทั้งหมด</div>
-    <div class="total" id="totalHours">0 ชม.</div>
+  <div class="header">
+    <h1>🎓 ชั่วโมงกิจกรรม</h1>
+    <p>บันทึกและติดตามความคืบหน้าของคุณ</p>
   </div>
 
-  <div class="card">
-    <input type="text" id="actName" placeholder="ชื่อกิจกรรม (เช่น จิตอาสา, กีฬา)">
-    <input type="number" id="actHours" placeholder="จำนวนชั่วโมง" step="0.5" min="0.5">
-    <button onclick="addActivity()">+ บันทึกกิจกรรม</button>
-  </div>
+  <div class="container">
+    <!-- Summary Card -->
+    <div class="card">
+      <div class="summary-top">
+        <div>
+          <div class="total-label">สะสมทั้งหมด</div>
+          <div class="total-value" id="totalHours">0 <span>ชม.</span></div>
+        </div>
+        <div class="goal-badge" onclick="editGoal()">
+          🎯 เป้าหมาย: <span id="goalText">36</span> ชม.
+        </div>
+      </div>
+      <div class="progress-bg">
+        <div class="progress-fill" id="progressBar"></div>
+      </div>
+      <div class="progress-text">
+        <span id="percentText">0%</span>
+        <span id="remainText">ขาดอีก 36 ชม.</span>
+      </div>
+    </div>
 
-  <div class="card" id="list"></div>
+    <!-- Form Card -->
+    <div class="card">
+      <div class="section-title">➕ เพิ่มกิจกรรมใหม่</div>
+      <div class="form-group">
+        <input type="text" id="actName" placeholder="ชื่อกิจกรรม (เช่น เก็บขยะชายหาด, อบรม AI)">
+      </div>
+      <div class="row form-group">
+        <select id="actCat">
+          <option value="จิตอาสา">💚 จิตอาสา</option>
+          <option value="วิชาการ">📘 วิชาการ</option>
+          <option value="กีฬา">⚽ กีฬา</option>
+          <option value="อื่นๆ">✨ อื่นๆ</option>
+        </select>
+        <input type="number" id="actHours" placeholder="จำนวน ชม." step="0.5" min="0.5">
+      </div>
+      <div class="form-group">
+        <input type="date" id="actDate">
+      </div>
+      <button class="btn-add" onclick="addActivity()">บันทึกกิจกรรม</button>
+    </div>
+
+    <!-- List Header -->
+    <div class="section-title" style="padding-left: 4px; margin-top: 20px;">
+      📋 ประวัติกิจกรรม (<span id="countText">0</span>)
+    </div>
+    <div id="list"></div>
+  </div>
 
   <script>
     let activities = JSON.parse(localStorage.getItem('activities') || '[]');
+    let goal = parseFloat(localStorage.getItem('goal') || '36');
+
+    // ตั้งค่าวันที่เริ่มต้นเป็นวันนี้
+    document.getElementById('actDate').valueAsDate = new Date();
+
+    function formatThaiDate(dateStr) {
+      if (!dateStr) return '-';
+      const d = new Date(dateStr);
+      return d.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit' });
+    }
+
+    function editGoal() {
+      const input = prompt('ตั้งเป้าหมายชั่วโมงกิจกรรมทั้งหมด (ชม.):', goal);
+      const num = parseFloat(input);
+      if (!isNaN(num) && num > 0) {
+        goal = num;
+        localStorage.setItem('goal', goal);
+        render();
+      }
+    }
 
     function render() {
       const list = document.getElementById('list');
-      list.innerHTML = activities.length ? '' : '<div style="text-align:center;color:#999;">ยังไม่มีรายการ</div>';
       let total = 0;
-      activities.forEach((act, index) => {
-        total += parseFloat(act.hours);
-        list.innerHTML += `
-          <div class="item">
-            <div>
-              <strong>${act.name}</strong><br>
-              <small>${act.hours} ชั่วโมง</small>
-            </div>
-            <button class="del-btn" onclick="deleteActivity(${index})">ลบ</button>
-          </div>`;
-      });
-      document.getElementById('totalHours').innerText = total + ' ชม.';
+
+      if (activities.length === 0) {
+        list.innerHTML = '<div class="empty">ยังไม่มีรายการกิจกรรม<br>ลองเพิ่มกิจกรรมแรกของคุณด้านบนเลย!</div>';
+      } else {
+        list.innerHTML = activities.map((act, index) => {
+          total += parseFloat(act.hours);
+          const cat = act.cat || 'อื่นๆ';
+          return `
+            <div class="item cat-${cat}">
+              <div class="item-info">
+                <div class="item-title">${act.name}</div>
+                <div class="item-meta">
+                  <span class="tag">${cat}</span>
+                  <span>📅 ${formatThaiDate(act.date)}</span>
+                </div>
+              </div>
+              <div class="item-right">
+                <div class="hours-pill">${act.hours} ชม.</div>
+                <button class="btn-del" onclick="deleteActivity(${index})" title="ลบ">✕</button>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      document.getElementById('totalHours').innerHTML = `${total} <span>ชม.</span>`;
+      document.getElementById('goalText').innerText = goal;
+      document.getElementById('countText').innerText = activities.length;
+
+      const percent = Math.min((total / goal) * 100, 100);
+      document.getElementById('progressBar').style.width = percent + '%';
+      document.getElementById('percentText').innerText = Math.round(percent) + '% สำเร็จ';
+
+      const remain = goal - total;
+      document.getElementById('remainText').innerText = remain > 0
+        ? `ขาดอีก ${remain} ชม.`
+        : 'ครบเป้าหมายแล้ว! 🎉';
+
       localStorage.setItem('activities', JSON.stringify(activities));
     }
 
     function addActivity() {
       const name = document.getElementById('actName').value.trim();
       const hours = document.getElementById('actHours').value;
-      if (!name || !hours) return alert('กรุณากรอกข้อมูลให้ครบ');
-      activities.unshift({ name, hours });
+      const cat = document.getElementById('actCat').value;
+      const date = document.getElementById('actDate').value;
+
+      if (!name || !hours || parseFloat(hours) <= 0) {
+        alert('กรุณากรอกชื่อกิจกรรมและจำนวนชั่วโมงให้ถูกต้อง');
+        return;
+      }
+
+      activities.unshift({ name, hours, cat, date });
       document.getElementById('actName').value = '';
       document.getElementById('actHours').value = '';
       render();
     }
 
     function deleteActivity(index) {
-      activities.splice(index, 1);
-      render();
+      if (confirm('ต้องการลบกิจกรรมนี้ใช่หรือไม่?')) {
+        activities.splice(index, 1);
+        render();
+      }
     }
 
     render();
