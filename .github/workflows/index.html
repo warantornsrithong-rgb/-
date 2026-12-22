@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ชั่วโมงกิจกรรม</title>
+  <style>
+    body { font-family: sans-serif; background: #f4f6f9; margin: 0; padding: 16px; color: #333; }
+    h1 { text-align: center; color: #1a73e8; font-size: 24px; }
+    .card { background: white; padding: 16px; border-radius: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); margin-bottom: 16px; }
+    .total { font-size: 32px; font-weight: bold; color: #1a73e8; text-align: center; margin: 8px 0; }
+    input, button { width: 100%; padding: 12px; margin-top: 8px; border-radius: 8px; border: 1px solid #ccc; box-sizing: border-box; font-size: 16px; }
+    button { background: #1a73e8; color: white; border: none; font-weight: bold; cursor: pointer; }
+    .item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #eee; }
+    .del-btn { background: #e53935; width: auto; padding: 6px 12px; font-size: 14px; margin: 0; }
+  </style>
+</head>
+<body>
+  <h1>ชั่วโมงกิจกรรม</h1>
+
+  <div class="card">
+    <div style="text-align:center;">รวมทั้งหมด</div>
+    <div class="total" id="totalHours">0 ชม.</div>
+  </div>
+
+  <div class="card">
+    <input type="text" id="actName" placeholder="ชื่อกิจกรรม (เช่น จิตอาสา, กีฬา)">
+    <input type="number" id="actHours" placeholder="จำนวนชั่วโมง" step="0.5" min="0.5">
+    <button onclick="addActivity()">+ บันทึกกิจกรรม</button>
+  </div>
+
+  <div class="card" id="list"></div>
+
+  <script>
+    let activities = JSON.parse(localStorage.getItem('activities') || '[]');
+
+    function render() {
+      const list = document.getElementById('list');
+      list.innerHTML = activities.length ? '' : '<div style="text-align:center;color:#999;">ยังไม่มีรายการ</div>';
+      let total = 0;
+      activities.forEach((act, index) => {
+        total += parseFloat(act.hours);
+        list.innerHTML += `
+          <div class="item">
+            <div>
+              <strong>${act.name}</strong><br>
+              <small>${act.hours} ชั่วโมง</small>
+            </div>
+            <button class="del-btn" onclick="deleteActivity(${index})">ลบ</button>
+          </div>`;
+      });
+      document.getElementById('totalHours').innerText = total + ' ชม.';
+      localStorage.setItem('activities', JSON.stringify(activities));
+    }
+
+    function addActivity() {
+      const name = document.getElementById('actName').value.trim();
+      const hours = document.getElementById('actHours').value;
+      if (!name || !hours) return alert('กรุณากรอกข้อมูลให้ครบ');
+      activities.unshift({ name, hours });
+      document.getElementById('actName').value = '';
+      document.getElementById('actHours').value = '';
+      render();
+    }
+
+    function deleteActivity(index) {
+      activities.splice(index, 1);
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>
